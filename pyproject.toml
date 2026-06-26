@@ -1,0 +1,21 @@
+[project]
+name = "promptrss"
+version = "0.1.0"
+description = "A self-hosted AI-powered RSS aggregator that uses bi-encoders and LLMs to semantically filter daily articles based on a custom prompt."
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "feedparser>=6.0.12",
+    "listparser>=0.20",
+    "ollama>=0.6.1",
+    "sentence-transformers>=5.2.3",
+]
+
+[tool.basedpyright]
+reportArgumentType = "none"
+reportCallIssue = "none"
+reportUnusedCallResult = "none"
+reportUnknownMemberType = "none"
+reportUnknownArgumentType = "none"
+reportMissingTypeStubs = "none"
+reportAttributeAccessIssue= false
