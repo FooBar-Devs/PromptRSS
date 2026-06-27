@@ -1,7 +1,9 @@
 import json
 import re
 
-from ollama import ChatResponse, chat
+from ollama import ChatResponse, Client
+
+from config import MODEL_NAME, OLLAMA_HOST, OLLAMA_OPTIONS, USER_TEXT
 
 
 def parse_topics(llm_output: str):
@@ -9,16 +11,9 @@ def parse_topics(llm_output: str):
     cleaned = re.sub(r"```(?:json)?\s*|\s*```", "", llm_output).strip()
     return json.loads(cleaned)
 
-USER_TEXT = """I am an IT student in my twenties at master's degree. I'll list my interests starting from the most major ones.
-I'm interested in practical measures for data privacy and protection. I'm also interested in news regarding the online user surveillance by big tech and other companies exploiting and misleading their users. 
-I'm also doing self hosting on my own homelab server with over a dozen Docker services.
-From IT I'm mostly interested in discovering new free and open source software (FOSS) and news on Linux development, along with LLM news, AI, and machine learning.
-I also started gaining interest in making DIY devices (using e.g. RPi, ESP32) at home and automatizing various things.
-Astronomy and astrophysics are also of interest to me.
-In the finance world I'm interested in cryptocurrency projects like Cardano or Monero (but not scams, shitcoins, memecoins - I'm interested in actual projects that stand by anonymity, privacy, security). I'm also interested in Bitcoin news, mostly about its price fluctuations. News about stock market fluctuations and wars (factors that influence economy) are also of interest to me.
 
-"""
-TOPIC_GEN_PROMPT = """You are a search assistant helping filter news articles for a user.
+TOPIC_GEN_PROMPT = (
+    """You are a search assistant helping filter news articles for a user.
 
 The user has described their interests below. Your task is to analyze this description and produce two outputs:
 
@@ -28,7 +23,9 @@ The user has described their interests below. Your task is to analyze this descr
 ---
 
 USER INTEREST DESCRIPTION:
-""" + USER_TEXT + """
+"""
+    + USER_TEXT
+    + """
 
 ---
 
@@ -57,10 +54,16 @@ Respond only with a JSON object. No preamble, no explanation, no markdown format
   "negative_topics": ["topic 1", "topic 2", ...],
   "hypothesis": "This article ..."
 }"""
+)
+
 
 def main():
-    response: ChatResponse = chat(
-        model="gemma4",
+    client = Client(
+        host=OLLAMA_HOST,
+        # headers={'Authorization': 'Bearer ' + os.environ.get('OLLAMA_API_KEY')}
+    )
+    response: ChatResponse = client.chat(
+        model=MODEL_NAME,
         messages=[
             {
                 "role": "user",
@@ -68,13 +71,14 @@ def main():
             },
         ],
         think=True,
-        options={"temperature":1.0,"top_p":0.95,"top_k":64}
+        options=OLLAMA_OPTIONS,
     )
     interests = parse_topics(response.message.content)
     print("Generated interests:", interests)
 
     with open("interests.json", "w") as file:
         json.dump(interests, file, indent=4, sort_keys=True)
+
 
 if __name__ == "__main__":
     main()

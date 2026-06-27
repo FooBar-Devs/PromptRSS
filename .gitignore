@@ -16,3 +16,4 @@ wheels/
 *.sh
 *.xml
 *.opml
+config.toml

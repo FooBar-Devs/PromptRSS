@@ -1,0 +1,24 @@
+user_prompt = """Put your interests here.
+"""
+model_name = "gemma4"
+ollama_host = "http://localhost:11434"
+
+[ollama_options]
+temperature = 1.0
+top_p = 0.95
+top_k = 64
+
+[rss_feed]
+url="https://foobardevs.com/feed.xml"
+website_url="https://home.foobardevs.com"
+title="FoobarDevs"
+description="FoobarDevs is a feed generated using our open-source tool called PromptRSS - self-hosted AI-powered RSS aggregator."
+image_url="https://home.foobardevs.com/images/dark_logo_circle.png"
+
+[rss_filter]
+embedding_model = "sentence-transformers/all-MiniLM-L6-v2"
+semantic_search_top_n = 40
+negative_interest_weight = 0.3
+llm_batch_size = 20
+per_batch_limit=10
+final_article_num=10

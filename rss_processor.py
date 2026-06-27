@@ -6,6 +6,8 @@ from xml.sax.saxutils import escape
 import feedparser
 import listparser
 
+from config import RSS_FEED_CONFIG
+
 
 @dataclass
 class Article:
@@ -108,58 +110,65 @@ def fetch_data_from_opml(
 
     return data
 
-def generate_rss_feed(articles: list[Article], output_file: str = "filtered_articles.rss"):
+
+def generate_rss_feed(
+    articles: list[Article], output_file: str = "filtered_articles.rss"
+):
     """
     Generate an RSS feed from a list of Article instances and save it to a file.
-    
+
     Args:
         articles (list[Article]): List of Article instances to include in the RSS feed
         output_file (str): Path to the output RSS file (default: "filtered_articles.rss")
     """
     # RSS feed header
-    rss_content = '''<?xml version="1.0" encoding="UTF-8"?>
+    rss_content = f"""<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 <channel>
-<atom:link href="https://foobardevs.com/feed.xml" rel="self" type="application/rss+xml" />
-<title>Foobar Devs</title>
-<description>Based news feed</description>
-<link>https://foobardevs.com</link>
+<atom:link href="{RSS_FEED_CONFIG["url"]}" rel="self" type="application/rss+xml" />
+<title>{RSS_FEED_CONFIG["title"]}</title>
+<description>{RSS_FEED_CONFIG["description"]}</description>
+<link>{RSS_FEED_CONFIG["website_url"]}</link>
 <image>
-      <url>https://home.foobardevs.com/images/dark_logo_circle.png</url>
-      <title>Foobar Devs</title>
-      <link>https://foobardevs.com</link>
-      <width>144</width>
-      <height>144</height>
-    </image>
+    <url>{RSS_FEED_CONFIG["image_url"]}</url>
+    <title>{RSS_FEED_CONFIG["title"]}</title>
+    <link>{RSS_FEED_CONFIG["website_url"]}</link>
+    <width>144</width>
+    <height>144</height>
+</image>
 <language>en-us</language>
-<lastBuildDate>{}</lastBuildDate>
-'''.format(datetime.now(timezone.utc).strftime("%a, %d %b %Y %H:%M:%S %z"))
-    
+<lastBuildDate>{{}}</lastBuildDate>
+""".format(datetime.now(timezone.utc).strftime("%a, %d %b %Y %H:%M:%S %z"))
+
     # Add each article as an item in the RSS feed
     for article in articles:
         # Format the publication date
-        pub_date = article.published_at.strftime("%a, %d %b %Y %H:%M:%S %z") if article.published_at else datetime.now(timezone.utc).strftime("%a, %d %b %Y %H:%M:%S %z")
-        
+        pub_date = (
+            article.published_at.strftime("%a, %d %b %Y %H:%M:%S %z")
+            if article.published_at
+            else datetime.now(timezone.utc).strftime("%a, %d %b %Y %H:%M:%S %z")
+        )
+
         # Escape special XML characters
         title = escape(article.title)
         summary = escape(article.summary or "") if article.summary else ""
-        
-        rss_content += f'''
+
+        rss_content += f"""
 <item>
 <title>{title}</title>
 <link>{article.url}</link>
 <guid isPermaLink="false">{article.guid}</guid>
 <pubDate>{pub_date}</pubDate>
 <description><![CDATA[{summary}]]></description>
-</item>'''
-    
+</item>"""
+
     # RSS feed footer
-    rss_content += '''
+    rss_content += """
 </channel>
-</rss>'''
-    
+</rss>"""
+
     # Write the RSS feed to a file
     with open(output_file, "w", encoding="utf-8") as f:
         f.write(rss_content)
-    
+
     print(f"RSS feed generated and saved to {output_file}")
