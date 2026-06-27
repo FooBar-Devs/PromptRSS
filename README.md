@@ -25,6 +25,39 @@ The curated selection is compiled into a personalized, static RSS feed file (`fe
 * **Privacy-First & Self-Hosted:** Runs entirely on your own infrastructure with support for local models or API privacy endpoints.
 * **Lean Output Architecture:** Strictly enforces the lower bound of your Top-$N$ or threshold settings, ensuring your daily reading list stays concise and intentional.
 
+## Setup
+
+1. Clone the repo.
+2. Ensure the following files are present:
+
+    * `feeds.opml` - holds a list of your RSS feeds, many readers can export it
+    * `config.toml` - copy `config.example.toml` and adjust settings to your needs
+    * `docker-compose.yaml` - copy `docker-compose.example.yaml` and adjust settings to your needs
+    * `feed.xml` - can be empty, PromptRSS will store RSS feed inside of it
+    * `interests.json` - can be empty, PromptRSS will store your interests extracted from your prompt from `config.toml`
+
+3. Run `docker compose up --build -d`
+
 ## Recommendations
 
-It is recommended to run this service via a Docker container and then run a cron job that the script fetches new articles once per day and generates your daily digest. You can then use the generated `feed.xml` with a service like Nginx to expose it to the internet or your local network.
+It is recommended to run this service via a Docker container and then run a cron job that the script fetches new articles once per day and generates your daily digest.
+For example, you can add this after running `crontab -e` and it will start the container each day at 8am:
+
+```bash
+0 8 * * * cd ./PromptRSS && docker compose up >> ./PromptRSS/promptrss.log 2>&1 && docker compose rm -f
+```
+
+You can then use the generated `feed.xml` with a service like Nginx to expose it to the internet or your local network.
+Here is an example what you can add to the `nginx.conf`:
+
+```conf
+    location = /feed.xml {
+        root /usr/share/nginx/html;
+        types { }
+        default_type application/rss+xml;
+        add_header Cache-Control "public, max-age=300";
+
+        sendfile off;
+        open_file_cache off;
+    }
+```

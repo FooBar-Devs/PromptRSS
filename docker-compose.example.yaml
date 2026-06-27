@@ -1,0 +1,23 @@
+services:
+  app:
+    build: .
+    volumes:
+      # Required: input files (must exist on host before running)
+      - ./feeds.opml:/app/feeds.opml
+      - ./config.toml:/app/config.toml
+      # Required: output files (create with `touch feed.xml` and `touch interests.json` if they don't exist)
+      - ./feed.xml:/app/feed.xml
+      - ./interests.json:/app/interests.json
+      # Recommended: persists downloaded HuggingFace models between container deletions
+      - hf_cache:/root/.cache/huggingface
+    # Optional: connect to an Ollama container on a shared network
+    # networks:
+    #   - your-network-name
+
+# Remove this block if not using the network above
+# networks:
+#   your-network-name:
+#     external: true
+
+volumes:
+  hf_cache:
