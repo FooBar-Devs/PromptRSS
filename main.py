@@ -10,7 +10,8 @@ from config import MODEL_NAME, OLLAMA_HOST, OLLAMA_OPTIONS, RSS_FILTER_CONFIG, U
 from generate_topics import main as generate_topics_main
 from rss_processor import fetch_data_from_opml, generate_rss_feed
 
-if not os.path.exists("interests.json"):
+if not os.path.exists("interests.json") or os.path.getsize("interests.json") == 0:
+    print("interests.json not found or empty. Generating topics...")
     generate_topics_main()
 
 with open("interests.json", "r") as file:

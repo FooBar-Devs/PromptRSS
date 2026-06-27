@@ -150,16 +150,22 @@ def generate_rss_feed(
         )
 
         # Escape special XML characters
-        title = escape(article.title)
-        summary = escape(article.summary or "") if article.summary else ""
+        title = escape(article.title or "")
+        guid = escape(article.guid or "")
+        url = escape(article.url or "")
+
+        raw_summary = article.summary or ""
+        if "<![CDATA[" in raw_summary:
+            # Remove the opening and closing CDATA tags if they exist
+            raw_summary = raw_summary.replace("<![CDATA[", "").replace("]]>", "")
 
         rss_content += f"""
 <item>
 <title>{title}</title>
-<link>{article.url}</link>
-<guid isPermaLink="false">{article.guid}</guid>
+<link>{url}</link>
+<guid isPermaLink="false">{guid}</guid>
 <pubDate>{pub_date}</pubDate>
-<description><![CDATA[{summary}]]></description>
+<description><![CDATA[{raw_summary}]]></description>
 </item>"""
 
     # RSS feed footer
