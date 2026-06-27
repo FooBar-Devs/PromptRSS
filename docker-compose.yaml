@@ -1,0 +1,10 @@
+services:
+  promptrss:
+    build: .
+    volumes:
+      - ./feeds.opml:/app
+      - ./config.toml:/app
+      - ~/rss/feed.xml:/app/feed.xml
+      - ~/docker/volumes/hf_cache:/root/.cache/huggingface
+    #environment:
+      #- FLASK_ENV=development

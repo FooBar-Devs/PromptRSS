@@ -5,8 +5,6 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY . .
-RUN python main.py
+COPY config.py generate_topic.py main.py rss_processor.py .
 
-
-
+CMD ["python", "main.py"]
