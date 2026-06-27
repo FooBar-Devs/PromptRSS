@@ -2,8 +2,8 @@ services:
   promptrss:
     build: .
     volumes:
-      - ./feeds.opml:/app
-      - ./config.toml:/app
+      - ./feeds.opml:/app/feeds.opml
+      - ./config.toml:/app/config.toml
       - ~/rss/feed.xml:/app/feed.xml
       - ~/docker/volumes/hf_cache:/root/.cache/huggingface
     #environment:
